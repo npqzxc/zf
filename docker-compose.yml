@@ -1,0 +1,45 @@
+services:
+  # MongoDB 数据库 (Replica Set 模式，无认证 - 依赖 Docker 网络隔离)
+  mongodb:
+    image: mongo:7.0
+    container_name: zufang-mongodb
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - zufang-network
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}) }" | mongosh --quiet
+      interval: 5s
+      timeout: 30s
+      start_period: 0s
+      retries: 30
+
+  # Next.js 全栈应用
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: zufang-web
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mongodb://mongodb:27017/zufang?replicaSet=rs0
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      NODE_ENV: production
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - zufang-network
+
+networks:
+  zufang-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

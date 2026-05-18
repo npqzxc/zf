@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 15 23 42;
+  --muted: 100 116 139;
+  --surface: 255 255 255;
+  --line: 226 232 240;
+  --brand: 14 165 233;
+  --brand-dark: 3 105 161;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: rgb(var(--ink));
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 22%),
+    linear-gradient(180deg, #f8fbff 0%, #f8fafc 48%, #ffffff 100%);
+  font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+}
+
+::selection {
+  background: rgba(14, 165, 233, 0.16);
+  color: rgb(var(--ink));
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-slate-950 text-white shadow-[0_14px_40px_rgba(15,23,42,0.18)] hover:-translate-y-0.5 hover:bg-slate-900;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+  }
+
+  .btn-outline {
+    @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+  }
+
+  .btn-danger {
+    @apply bg-rose-600 text-white shadow-[0_14px_40px_rgba(225,29,72,0.18)] hover:-translate-y-0.5 hover:bg-rose-700;
+  }
+
+  .card {
+    @apply rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur;
+  }
+
+  .input {
+    @apply flex min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] ring-offset-white transition placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-medium;
+  }
+
+  .badge-pending {
+    @apply bg-amber-100 text-amber-700;
+  }
+
+  .badge-approved {
+    @apply bg-emerald-100 text-emerald-700;
+  }
+
+  .badge-rejected {
+    @apply bg-rose-100 text-rose-700;
+  }
+}

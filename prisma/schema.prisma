@@ -1,0 +1,82 @@
+// Prisma Schema - 租房信息发布与查询平台
+// 数据库：MongoDB
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 用户模型 ====================
+// 支持普通用户(user)和管理员(admin)两种角色
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  password  String   // bcrypt 加密存储
+  nickname  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 关联：用户发布的房源
+  listings Listing[]
+
+  @@map("users")
+}
+
+// 用户角色枚举
+enum Role {
+  USER  // 普通用户
+  ADMIN // 管理员
+}
+
+// ==================== 房源模型 ====================
+// 核心业务模型，包含房源的所有信息
+model Listing {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  
+  // === 基础信息（必填）===
+  title       String        // 标题
+  rent        Int           // 租金（元/月）
+  address     String        // 地址
+  rentType    RentType      // 租房类型：整租/合租
+  
+  // === 可选信息 ===
+  area        Float?        // 面积（平方米）
+  floor       String?       // 楼层（如："3/18"）
+  tags        String[]      // 标签（如：["近地铁", "有电梯", "精装修"]）
+  description String?       // 详细描述
+  contactPhone String?      // 联系电话
+  images      String[]      // 图片URL列表
+  
+  // === 审核相关 ===
+  status      ListingStatus @default(PENDING)
+  rejectReason String?      // 驳回原因（仅当 status 为 REJECTED 时有值）
+  
+  // === 关联与时间戳 ===
+  authorId    String        @db.ObjectId
+  author      User          @relation(fields: [authorId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([authorId])
+  @@map("listings")
+}
+
+// 租房类型枚举
+enum RentType {
+  WHOLE // 整租
+  SHARED // 合租
+}
+
+// 房源审核状态枚举
+enum ListingStatus {
+  PENDING  // 待审核
+  APPROVED // 已通过
+  REJECTED // 已驳回
+}
